@@ -5,15 +5,10 @@ on:
     types:
       - labeled
       - unlabeled
-  pull_request_target:
-    types:
-      - labeled
-      - unlabeled
 
 permissions:
   contents: read
   issues: write
-  pull-requests: write
 
 jobs:
   comment:
