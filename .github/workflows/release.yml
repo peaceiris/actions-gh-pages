@@ -14,6 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # https://github.com/peaceiris/workflows/blob/main/create-release-npm/action.yml
-      - uses: peaceiris/workflows/create-release-npm@99f66a30a38f806fd0df9014275c7cef0b6d9ca5 # v0.21.6
+      - uses: peaceiris/workflows/create-release-npm@2ac268509a354f2a6098d9995de4ab44f4f038b1 # v0.22.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
