@@ -421,6 +421,8 @@ A GitHub Free Plan account cannot use the GitHub Pages in a private repository. 
 We can set the `force_orphan: true` option.
 This allows you to make your publish branch with only the latest commit.
 
+When creating a publishing branch for the first time or using `force_orphan`, the action detects the object format of the publish repository with Git 2.41 or later. This also applies when using `external_repository`. Older Git versions keep the previous initialization behavior and do not detect SHA-256 automatically.
+
 ```yaml
 - name: Deploy
   uses: peaceiris/actions-gh-pages@v4
