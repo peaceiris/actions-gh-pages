@@ -72,7 +72,7 @@
     "jest": "30.5.2",
     "jest-circus": "30.5.2",
     "js-yaml": "4.3.2",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.6.3",
     "prettier": "3.10.1",
     "commit-and-tag-version": "13.2.1",
     "ts-jest": "29.4.15",
