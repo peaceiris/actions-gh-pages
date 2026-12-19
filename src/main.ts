@@ -2,6 +2,7 @@ import {context} from '@actions/github';
 import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import * as github from '@actions/github';
+import {stagedLines} from './staged-lines';
 import {Inputs} from './interfaces';
 import {showInputs, getInputs} from './get-inputs';
 import {setTokens} from './set-tokens';
@@ -66,6 +67,10 @@ export async function run(): Promise<void> {
     }
     await exec.exec('git', ['remote', 'add', 'origin', remoteURL]);
     await exec.exec('git', ['add', '--all']);
+    const reportFile = core.getInput('report_file');
+    if (reportFile) {
+      core.setOutput('added_lines', JSON.stringify(await stagedLines(reportFile)));
+    }
     await setCommitAuthor(inps.UserName, inps.UserEmail);
     core.endGroup();
 

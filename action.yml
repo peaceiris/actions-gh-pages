@@ -77,3 +77,9 @@ inputs:
     description: 'Set files or directories to exclude from a publish directory.'
     required: false
     default: '.github'
+  report_file:
+    description: 'Report added line ranges for one literal path in the publishing branch.'
+    required: false
+outputs:
+  added_lines:
+    description: 'Inclusive staged line ranges as JSON, or null when unavailable. Set only with report_file.'
