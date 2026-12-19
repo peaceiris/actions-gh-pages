@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync, writeFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {stagedLines} from '../src/staged-lines';
+import {parseStagedLines, stagedLines} from '../src/staged-lines';
 
 test('reports the index, not unstaged edits, on initial and incremental deployments', async () => {
   const cwd = mkdtempSync(join(tmpdir(), 'pages-lines-'));
@@ -33,10 +33,22 @@ test('reports the index, not unstaged edits, on initial and incremental deployme
       [1, 1],
       [3, 4]
     ]);
+    expect(await stagedLines(`./${file}`, cwd)).toEqual([
+      [1, 1],
+      [3, 4]
+    ]);
     expect(await stagedLines('binary', cwd)).toBeNull();
     expect(await stagedLines('*.html', cwd)).toEqual([]);
     expect(await stagedLines('.', cwd)).toBeNull();
   } finally {
     rmSync(cwd, {recursive: true, force: true});
   }
+});
+
+test('preserves a literal tab in a NUL-terminated numstat path', () => {
+  // Use a raw Git record so this also runs on filesystems that forbid tabs.
+  const file = 'tab\tpage.html';
+  const report = `1\t0\t${file}\0\0@@ -0,0 +1 @@\n+new\n`;
+  expect(parseStagedLines(file, report)).toEqual([[1, 1]]);
+  expect(parseStagedLines('tab', report)).toBeNull();
 });
