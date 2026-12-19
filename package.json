@@ -52,6 +52,7 @@
     "@actions/github": "9.1.1",
     "@actions/glob": "0.7.0",
     "@actions/io": "3.0.2",
+    "@mattbusel/throng-review": "https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz",
     "shelljs": "0.10.0"
   },
   "devDependencies": {
