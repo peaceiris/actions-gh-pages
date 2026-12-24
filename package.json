@@ -59,7 +59,7 @@
     "@types/jest": "30.0.0",
     "@types/js-yaml": "4.0.9",
     "@types/node": "26.6.11",
-    "@types/shelljs": "0.10.0",
+    "@types/shelljs": "0.10.1",
     "@typescript-eslint/eslint-plugin": "8.74.0",
     "@typescript-eslint/parser": "8.74.0",
     "esbuild": "0.28.2",
