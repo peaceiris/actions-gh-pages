@@ -313,6 +313,8 @@ The `exclude_assets` option supports glob patterns.
     exclude_assets: '.github,exclude-file.txt,exclude-dir/**.txt'
 ```
 
+Use `report_file: 'index.html'` to pass changed locations to a post-deploy check. The path is literal and relative to the publishing branch root, including any destination directory. The `added_lines` step output contains one-based inclusive ranges in the staged file, for example `[[3,5],[10,10]]`. New files include all lines. No additions yields `[]`. Binary or unavailable diffs, patches over 1 MiB and results over 500 ranges yield JSON `null`. The action emits no file contents and skips this diff when the input is unset.
+
 ### ⭐️ Add CNAME file `cname`
 
 To add the `CNAME` file, we can set the `cname` option.
