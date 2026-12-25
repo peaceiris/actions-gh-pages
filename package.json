@@ -74,7 +74,7 @@
     "js-yaml": "4.3.3",
     "lint-staged": "17.6.3",
     "prettier": "3.10.2",
-    "commit-and-tag-version": "13.2.1",
+    "commit-and-tag-version": "13.2.2",
     "ts-jest": "29.4.15",
     "typescript": "6.0.3"
   },
