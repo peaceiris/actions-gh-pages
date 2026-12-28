@@ -259,6 +259,14 @@ Only the contents of this dir are pushed to GitHub Pages branch, `gh-pages` by d
     publish_dir: ./out  # default: public
 ```
 
+Git applies any `.gitignore` files copied from `publish_dir` when staging the
+deployment. Matching untracked files, such as a generated search index, can be
+left out even when the deployment succeeds.
+
+Keep the output directory limited to files you intend to publish. If it contains
+copied `.gitignore` files, set `exclude_assets: '.github,**/.gitignore'` to leave
+them out of the deployment and retain the default `.github` exclusion.
+
 ### ⭐️ Deploy to Subdirectory `destination_dir`
 
 *This feature is on beta.*
