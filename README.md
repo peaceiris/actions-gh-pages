@@ -268,6 +268,13 @@ Keep the output directory limited to files you intend to publish. To leave copie
 `exclude_assets` patterns. If you use the default exclusions, set
 `exclude_assets: '.github,**/.gitignore'`.
 
+When deploying to a [`destination_dir`](#%EF%B8%8F-deploy-to-subdirectory-destination_dir),
+Git also applies ignore rules from directories above the destination. For example,
+a `.gitignore` at the root of the publishing branch can exclude
+`docs/search-index.json` when `destination_dir` is `docs`. The
+`exclude_assets` patterns only apply inside the destination. Update the matching
+rule in the publishing branch before redeploying.
+
 ### ⭐️ Deploy to Subdirectory `destination_dir`
 
 *This feature is on beta.*
