@@ -2,16 +2,63 @@ import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import * as glob from '@actions/glob';
 import path from 'path';
+import os from 'os';
 import fs from 'fs';
 import {URL} from 'url';
 import {Inputs} from './interfaces';
 import {createDir} from './utils';
 import {rm} from 'shelljs';
 
-export async function createBranchForce(branch: string): Promise<void> {
-  await exec.exec('git', ['init']);
+async function getRemoteObjectFormat(remoteURL: string): Promise<'sha1' | 'sha256' | undefined> {
+  const version = await exec.getExecOutput('git', ['--version'], {silent: true});
+  const match = /^git version (\d+)\.(\d+)/.exec(version.stdout);
+  // Git before 2.41 can clone an empty SHA-256 remote as SHA-1.
+  if (!match || Number(match[1]) < 2 || (Number(match[1]) === 2 && Number(match[2]) < 41)) {
+    return undefined;
+  }
+
+  const probeDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'gh-pages-format-'));
+  try {
+    const result = await exec.getExecOutput(
+      'git',
+      [
+        '-c',
+        'protocol.version=2',
+        'clone',
+        '--no-local',
+        '--no-checkout',
+        '--depth=1',
+        '--single-branch',
+        '--no-tags',
+        '--',
+        remoteURL,
+        probeDir
+      ],
+      {silent: true, ignoreReturnCode: true}
+    );
+    if (result.exitCode !== 0) {
+      throw new Error(
+        `Failed to determine the deployment repository's object format: clone exited with code ${result.exitCode}`
+      );
+    }
+    const format = (
+      await exec.getExecOutput('git', ['-C', probeDir, 'rev-parse', '--show-object-format'], {
+        silent: true
+      })
+    ).stdout.trim();
+    if (format !== 'sha1' && format !== 'sha256') {
+      throw new Error('Unsupported Git object format in the deployment repository');
+    }
+    return format;
+  } finally {
+    await fs.promises.rm(probeDir, {recursive: true, force: true});
+  }
+}
+
+async function createBranchForce(branch: string, remoteURL: string): Promise<void> {
+  const format = await getRemoteObjectFormat(remoteURL);
+  await exec.exec('git', format ? ['init', `--object-format=${format}`] : ['init']);
   await exec.exec('git', ['checkout', '--orphan', branch]);
-  return;
 }
 
 export function getServerUrl(): URL {
@@ -98,7 +145,7 @@ export async function setRepo(inps: Inputs, remoteURL: string, workDir: string):
     await createDir(destDir);
     core.info(`[INFO] chdir ${workDir}`);
     process.chdir(workDir);
-    await createBranchForce(inps.PublishBranch);
+    await createBranchForce(inps.PublishBranch, remoteURL);
     await copyAssets(publishDir, destDir, inps.ExcludeAssets);
     return;
   }
@@ -114,7 +161,7 @@ export async function setRepo(inps: Inputs, remoteURL: string, workDir: string):
     await createDir(destDir);
     core.info(`[INFO] chdir ${workDir}`);
     process.chdir(workDir);
-    await createBranchForce(inps.PublishBranch);
+    await createBranchForce(inps.PublishBranch, remoteURL);
     await copyAssets(publishDir, destDir, inps.ExcludeAssets);
     return;
   }
@@ -133,6 +180,14 @@ export async function setRepo(inps: Inputs, remoteURL: string, workDir: string):
     remoteURL,
     workDir
   ]);
+  const head = await exec.getExecOutput('git', ['-C', workDir, 'symbolic-ref', '-q', 'HEAD'], {
+    silent: true,
+    ignoreReturnCode: true
+  });
+  // If the branch disappeared after ls-remote, clone may have checked out a same-name tag.
+  if (head.exitCode !== 0 || head.stdout.trim() !== `refs/heads/${inps.PublishBranch}`) {
+    throw new Error(`Clone did not check out the remote branch ${inps.PublishBranch}`);
+  }
   await createDir(destDir);
 
   if (inps.KeepFiles) {
