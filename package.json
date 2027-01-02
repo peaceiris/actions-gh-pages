@@ -63,7 +63,7 @@
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "8.75.0",
     "esbuild": "0.28.2",
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-jest": "29.17.5",
     "eslint-plugin-prettier": "5.5.7",
